@@ -1,0 +1,49 @@
+# Reglas del proyecto
+
+Este repositorio tiene **dos apps independientes**. Casi todo el trabajo reciente es en **`prestamos_m3k/`** (M3K Préstamos, préstamos personales). La app de informes de la raíz (`app.py`, `pages/`, `tema.py`, etc.) no se toca salvo que el usuario lo pida.
+
+## Cómo trabajar con el usuario
+- Habla en **español**, corto y claro. Es ingeniero, no programador: explica qué cambió y qué verá, sin jerga.
+- Le importa mucho lo **visual**: web en horizontal (poco scroll), celular aparte. Las mejoras de celular deben aplicarse **solo en celular** (`@media (max-width: 640px)`); la web mantiene su diseño.
+- Antes de decir que algo "ya se ve bien", míralo de verdad (captura en el navegador). Varias rondas se perdieron por no poder ver la pantalla.
+- Las reglas de negocio **no se cambian** sin que él lo pida (ver `prestamos_m3k/README.md`, sección "Reglas de negocio", y `calculos.py`).
+
+## Ejecutar y probar
+```bash
+cd prestamos_m3k
+pip install -r requirements.txt
+PRESTAMOS_SIN_CLAVE=1 streamlit run app.py     # solo en local, nunca en la nube
+python -m pytest -q prestamos_m3k              # desde la raíz del repo; deben pasar los 53 tests
+```
+- En la app: **Configuración → Datos de ejemplo** carga una cartera ficticia para recorrer todas las pantallas.
+- Las pruebas simulan `streamlit` si no está instalado (ver `tests/test_cobro_seleccion.py`: define `st.dialog` y `streamlit.components.v1` falsos). Si una vista nueva importa algo más de Streamlit al cargar, añádelo ahí.
+
+## Estructura de `prestamos_m3k/`
+- `app.py`: acceso con clave, menú (`st.navigation`), barra inferior del celular, barra lateral.
+- `vistas/`: una pantalla por archivo (`inicio`, `cobros`, `prestamos`, `clientes`, `recibos`, `caja`, `resumen`, `cuentas_por_cobrar`, `configuracion`…).
+- `calculos.py` (reglas y cronogramas), `operaciones.py` (altas, cobros, anulaciones), `datos.py` + `drive_json.py` (datos y respaldo en Google Drive), `compartir.py` (WhatsApp), `recibo_imagen.py`, `graficos.py`, `contabilidad.py`.
+- `estilos.py`: **todo el CSS** y ayudantes de interfaz.
+
+## Reglas para `estilos.py` (CSS)
+- El CSS es un f-string: las llaves literales van **dobles** `{{ }}`. Al añadir un bloque, ponlo antes del cierre `</style>\n"""` y comprueba que las llaves cuadren.
+- Paleta **B · Azul medianoche** (fondos azulados, lima `#B8F53A` para botones, violeta `#7C6CF0` en la barra del hero). Se aplica con `_recolorear` sobre el CSS base; el selector de paletas se quitó del menú. Para un color nuevo, usa los tonos ya existentes (fondos `#0C1322`/`#111A2E`, bordes `#1F2B47`).
+- Contenedores con clave (`st.container(key="tarj_x")`) generan la clase `st-key-tarj_x`: úsalos para estilar tarjetas. Los bordes nativos `border=True` no se pueden cambiar bien.
+- Las animaciones son cortas (≤ 300 ms), con curva `cubic-bezier(.23,1,.32,1)`, respetan `prefers-reduced-motion`, y el hover va dentro de `@media (hover:hover)`. Los efectos de luz que siguen al puntero usan JS en `app.py` (`_LUZ_JS`) y variables `--mx/--my/--gx/--gy`.
+- La base del tema de Streamlit en `prestamos_m3k/.streamlit/config.toml` es **clara** y el oscuro se logra con CSS. Por eso lo que se dibuja **fuera de `.stApp`** (ventanas `st.dialog`, menús emergentes) no hereda los colores: hay reglas propias para `[data-testid="stDialog"]`. Idea pendiente: pasar la base del tema a oscuro (afecta toda la app; probar aparte).
+- Las ventanas flotantes (`st.dialog`) se usan en **Nuevo cliente** y **Ver recibo** (`recibos.ventana(id)`). Nuevo préstamo sigue como página; pasarlo a ventana grande es una idea pendiente.
+- El indicador deslizante de la barra inferior del celular usa `background-position` y `--i` según la página activa; confirmar que se ve en el celular.
+- Los iconos son emojis (`USAR_ICONOS_LINEA = False`): los de línea se veían planos.
+
+## Git y despliegue
+- Flujo: rama nueva → commit → push → Pull Request → **squash merge** a `main`. Si hay conflicto: `git rebase origin/main`.
+- La app se publica en Streamlit Community Cloud (`m3k-prestamos.streamlit.app`). Tras fusionar, tarda **1–5 minutos** en actualizarse; el usuario debe recargar con Ctrl+Shift+R (en el celular, cerrar y abrir la app instalada).
+- Hay una página puente en GitHub Pages para la app instalada (PWA) y el flujo `.github/workflows/mantener_activa.yml` que la visita cada 6 horas.
+
+## Seguridad
+- **Nunca** subir `secrets.toml`, claves, la cuenta de servicio de Google ni datos reales de clientes/préstamos. Solo existe `secrets.toml.example`.
+- No escribir contraseñas en la interfaz ni en el código. La clave de acceso (`app_password`) vive en los secretos de Streamlit.
+
+## Pendientes conocidos
+- Nuevo préstamo en ventana grande (probar bien los campos dependientes).
+- Asistente de 3 pasos para Nuevo préstamo solo en celular (Streamlit no detecta el tamaño de pantalla; habría que ofrecer un interruptor "Modo celular").
+- Ver constancias de pago guardadas en Drive ("Ver constancia"), revisar Resultados/Configuración en celular, clave de acceso más fuerte, campo "Cliente desde".
