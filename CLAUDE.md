@@ -13,7 +13,7 @@ Este repositorio tiene **dos apps independientes**. Casi todo el trabajo recient
 cd prestamos_m3k
 pip install -r requirements.txt
 PRESTAMOS_SIN_CLAVE=1 streamlit run app.py     # solo en local, nunca en la nube
-python -m pytest -q prestamos_m3k              # desde la raíz del repo; deben pasar los 53 tests
+python -m pytest -q prestamos_m3k              # desde la raíz del repo; deben pasar los 58 tests
 ```
 - En la app: **Configuración → Datos de ejemplo** carga una cartera ficticia para recorrer todas las pantallas.
 - Las pruebas simulan `streamlit` si no está instalado (ver `tests/test_cobro_seleccion.py`: define `st.dialog` y `streamlit.components.v1` falsos). Si una vista nueva importa algo más de Streamlit al cargar, añádelo ahí.
@@ -38,6 +38,8 @@ python -m pytest -q prestamos_m3k              # desde la raíz del repo; deben 
 - `vistas/resumen.py` es solo el tablero (sin desplegables debajo; el «Cierre del mes» vive en Configuración): filtros por modalidad y mes, 6 cifras en una fila (`st-key-tablero_kpis`) y 4 gráficos en `.m3k-panelera` (grid que pasa de 4 a 2 a 1 columna según el ancho). Las cifras salen de `calculos.tablero()` y `meses_con_movimiento()` (con prueba en `tests/test_calculos.py`).
 - Flujo (capital invertido, recuperado, cobros, ganancias) depende del mes elegido; morosidad y lo que te deben son del estado de hoy. Ganancia proyectada = interés de las cuotas que vencen en el periodo.
 - Los botones de guardar tienen estados animados (resorte, círculo con spinner, check verde) con `_BOTON_JS` en `app.py` y el marcador invisible `.m3k-ok` que escribe `estilos.mensaje_pendiente()`.
+
+- El tablero ahora incluye: flechas ▲▼ vs mes anterior en las cifras, alertas, curva de ganancia acumulada, flujo del dinero, cobros esperados + caja proyectada, ranking de clientes con semáforo, cumplimiento de cobranza, rentabilidad por modalidad, medios de pago (Efectivo/Yape/Plin), calendario del mes y descarga en PDF (`tablero_pdf.py`, reportlab). Los cálculos están en `calculos.py` (`cobros_esperados`, `ranking_clientes`, `cumplimiento`, `alertas`, `calendario_mes`, `serie_ganancia`) y los gráficos en `graficos.py`.
 
 ## Git y despliegue
 - Flujo: rama nueva → commit → push → Pull Request → **squash merge** a `main`. Si hay conflicto: `git rebase origin/main`.
