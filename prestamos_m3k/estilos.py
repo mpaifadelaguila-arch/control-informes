@@ -1160,6 +1160,7 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 .m3k-panel.tp-aviso {{ --ac:#F2B84B; }} .m3k-panel.tp-malo {{ --ac:#FF7A6B; }}
 .m3k-panel[class*="tp-"] {{ border-top:3px solid var(--ac); background:linear-gradient(180deg, color-mix(in srgb, var(--ac) 9%, #111A2E) 0%, #111A2E 55%); }}
 .m3k-panel[class*="tp-"] .t {{ color:var(--ac); }}
+.m3k-fichas .d b em {{ font-style:normal; font-size:.8rem; font-weight:500; color:#9AA3B8; }}
 </style>
 """
 
