@@ -13,7 +13,7 @@ Este repositorio tiene **dos apps independientes**. Casi todo el trabajo recient
 cd prestamos_m3k
 pip install -r requirements.txt
 PRESTAMOS_SIN_CLAVE=1 streamlit run app.py     # solo en local, nunca en la nube
-python -m pytest -q prestamos_m3k              # desde la raíz del repo; deben pasar los 59 tests
+python -m pytest -q prestamos_m3k              # desde la raíz del repo; deben pasar los 60 tests
 ```
 - En la app: **Configuración → Datos de ejemplo** carga una cartera ficticia para recorrer todas las pantallas.
 - Las pruebas simulan `streamlit` si no está instalado (ver `tests/test_cobro_seleccion.py`: define `st.dialog` y `streamlit.components.v1` falsos). Si una vista nueva importa algo más de Streamlit al cargar, añádelo ahí.
