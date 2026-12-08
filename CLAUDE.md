@@ -41,7 +41,7 @@ python -m pytest -q prestamos_m3k              # desde la raíz del repo; deben 
 
 - Los botones de guardar tienen estados animados (resorte, círculo con spinner, check verde) con `_BOTON_JS` en `app.py` y el marcador invisible `.m3k-ok` que escribe `estilos.mensaje_pendiente()`.
 
-- El tablero ahora incluye: flechas ▲▼ vs mes anterior en las cifras, alertas, curva de ganancia acumulada, cobros esperados + caja proyectada, ranking de clientes con semáforo, morosidad, medios de pago (Efectivo/Yape/Plin), calendario del mes y descarga en PDF (`tablero_pdf.py`, reportlab). Los cálculos están en `calculos.py` (`cobros_esperados`, `ranking_clientes`, `cumplimiento`, `alertas`, `calendario_mes`, `serie_ganancia`) y los gráficos en `graficos.py`.
+- El tablero ahora incluye: flechas ▲▼ vs mes anterior en las cifras, curva de ganancia acumulada, cobros esperados + caja proyectada, ranking de clientes con semáforo, morosidad, medios de pago (Efectivo/Yape/Plin), calendario del mes y descarga en PDF (`tablero_pdf.py`, reportlab). Los cálculos están en `calculos.py` (`cobros_esperados`, `ranking_clientes`, `cumplimiento`, `alertas`, `calendario_mes`, `serie_ganancia`) y los gráficos en `graficos.py`.
 
 ## Git y despliegue
 - Flujo: rama nueva → commit → push → Pull Request → **squash merge** a `main`. Si hay conflicto: `git rebase origin/main`.
